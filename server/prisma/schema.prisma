@@ -106,6 +106,7 @@ model Photo {
   lineGroupId   String? // ห้อง/กลุ่มที่รูปมา ใช้ตอน matching แบบกลุ่มต่อคัน
   lineCaption   String? // ข้อความแนบ เผื่อพิมพ์ทะเบียนมาช่วย matching
   lineWebhookEventId String? @unique
+
   // --- 2 สถานะ คนละ pipeline กัน ---
   matchStatus    MatchStatus      @default(UNMATCHED) // จับคู่เข้าเคลมหรือยัง (เรื่อง router)
   emcsStatus     EmcsUploadStatus @default(PENDING) // ส่งขึ้น EMCS หรือยัง (เรื่อง puppeteer push)
@@ -130,10 +131,10 @@ model EmcsJob {
   jobType EmcsJobType // MVP ใช้แค่ PUSH_PHOTOS ที่เหลือเฟสหลัง
   status  EmcsJobStatus @default(QUEUED)
 
-  photoStage     PhotoStage? // เฉพาะงานรูป: ดัน batch ไหน (null สำหรับ job ที่ไม่เกี่ยวกับรูป)
   photosTotal    Int?
   photosUploaded Int?
 
+  //log
   attempts  Int     @default(0) // กัน retry ไม่รู้จบ
   error     String? // error ล่าสุด ไว้ debug
   resultRef String? // ผลลัพธ์ที่ job สร้าง เช่น claim ref จาก CREATE_CLAIM (audit)
@@ -195,11 +196,11 @@ enum PhotoSource {
   WEB_UPLOAD
 }
 
-enum MatchStatus {
-  UNMATCHED
-  MATCHED
-  IGNORED // dismiss จาก inbox — รูปยังอยู่ใน DB กู้คืนได้
-}
+  enum MatchStatus {
+    UNMATCHED
+    MATCHED
+    IGNORED // dismiss จาก inbox — รูปยังอยู่ใน DB กู้คืนได้
+  }
 
 enum EmcsUploadStatus {
   PENDING
@@ -219,8 +220,7 @@ enum EmcsDocType {
 enum EmcsJobType {
   CREATE_RECEIPT // สร้างใบรับรถ
   CREATE_CLAIM // สร้างเคลม + อัพรูป/เอกสาร
-  PUSH_PHOTOS // ดันรูป batch ขึ้นเคลมเดิม  ← MVP ทำแค่ตัวนี้
-  UPDATE_STAGE // อัพเดทสถานะ เช่น จอดซ่อมแล้ว
+  UPLOAD_PHOTOS
 }
 
 enum EmcsJobStatus {

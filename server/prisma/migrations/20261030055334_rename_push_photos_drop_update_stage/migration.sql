@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Claim" ALTER COLUMN "eClaimNo" SET DEFAULT NULL;
