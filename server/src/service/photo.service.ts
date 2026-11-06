@@ -51,6 +51,13 @@ export async function getUnmatchedPhoto(){
 
     return photo
 }
+// Called right after EMCS confirms each photo, so a retried job can't upload it twice
+export async function markPhotoUploaded(photoId : number) {
+    await prisma.photo.update({
+        where : { id : photoId },
+        data : { emcsStatus : "UPLOADED", emcsUploadedAt : new Date(), emcsError : null }
+    })
+}
 export async function getPendingPhotosForJob(claimId: number, jobType: EmcsJobType) {
   const docTypes = DOC_TYPES_FOR_JOB[jobType]
   if (docTypes.length === 0) return []   // CREATE_RECEIPT: nothing to gather

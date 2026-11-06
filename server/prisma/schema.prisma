@@ -136,6 +136,7 @@ model EmcsJob {
 
   //log
   attempts  Int     @default(0) // กัน retry ไม่รู้จบ
+  needsRetry Boolean @default(false) // true = จบแบบ PARTIAL/FAILED รอคนกด retry, กด retry → false + กลับไป QUEUED
   error     String? // error ล่าสุด ไว้ debug
   resultRef String? // ผลลัพธ์ที่ job สร้าง เช่น claim ref จาก CREATE_CLAIM (audit)
 

@@ -17,6 +17,16 @@ const S3 = new S3Client({
 	},
 });
 
+// W4: fill in blanks 1–3
+export async function downloadImage(key : string) : Promise<Buffer> {
+    const response = await S3.send(new GetObjectCommand({
+        Bucket: "autoflow",
+        Key: key,
+    }))
+    const bytes = await response.Body!.transformToByteArray()
+    return Buffer.from(bytes)
+}
+
 export async function uploadImage(key : string, contentType : string,bytes: Buffer){
     const response = await S3.send(new PutObjectCommand({
 		Bucket: "autoflow",
