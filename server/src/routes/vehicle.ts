@@ -9,9 +9,9 @@ type vehicle = {
   brand        : string | undefined,
   model        : string | undefined
 }
-router.post("/vehicle",(req,res)=>{
+router.post("/vehicle",async (req,res)=>{
     const {VIN, licensePlate,province,brand,model} : vehicle = req.body
-    const vehicle = prisma.vehicle.create({
+    const vehicle = await prisma.vehicle.create({
         data : {
             VIN : VIN,
             licensePlate : normalizePlate(licensePlate),
@@ -20,12 +20,11 @@ router.post("/vehicle",(req,res)=>{
             model : model
         }
     })
-    if(!vehicle) res.status(400)
-    else res.status(201)
+    res.status(201).json(vehicle)  // create never returns null: a failure throws and Express 5 answers 500
 })
-router.put("/vehicle",(req,res)=>{
+router.put("/vehicle",async (req,res)=>{
     const {VIN, licensePlate,province,brand,model} : vehicle = req.body
-    const vehicle = prisma.vehicle.update({
+    const vehicle = await prisma.vehicle.update({
         where : {
             VIN : VIN
         },
@@ -36,8 +35,7 @@ router.put("/vehicle",(req,res)=>{
             model : model
         }
     })
-    if(!vehicle) res.status(400)
-    else res.status(200)
+    res.status(200).json(vehicle)
 })
 export default router
 

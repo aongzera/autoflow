@@ -19,27 +19,20 @@ router.get("/claim/:id",async (req,res) =>{
             customer : true,
             insurer : true,
             vehicle : true,
-            vehicleEquipment : true
+            equipment : true
         },
     })
-    if(!claims)res.status(400)
+    if(!claims) res.status(404).json({ message : "claim not found" })
     else res.status(200).json(claims)
 })
 router.get("/claim/",async (req,res)=>{
     const stage = req.query.stage
-    let enumStage : ClaimStage | null = null
-    switch(stage){
-        case "CONTACTED" :enumStage = ClaimStage.CONTACTED;
-        case "PRICED"    :enumStage = ClaimStage.PRICED;
-        case "DROPPED_OFF": enumStage = ClaimStage.DROPPED_OFF
-        case "IN_REPAIR"  : enumStage = ClaimStage.IN_REPAIR
-        case "DONE"       : enumStage = ClaimStage.DONE
-        case "CANCELLED"  : enumStage = ClaimStage.CANCELLED
-        default : enumStage = null
-    }
-    
+    // Object.values(ClaimStage) = every valid stage, so no switch to keep in sync with the enum
+    const isStage = typeof stage === "string" && (Object.values(ClaimStage) as string[]).includes(stage)
+    const enumStage = isStage ? (stage as ClaimStage) : null
+
    if(!enumStage){
-        res.status(400)
+        res.status(400).json({ message : "invalid stage" })
    }else{
         const claims = await prisma.claim.findMany({
         where : {
@@ -67,12 +60,12 @@ router.get("/claim",async (req,res)=>{
         }
     })
     if(!claims) res.status(400)
-    else res.status(200).send(200)
+    else res.status(200).json(claims)
 })
 
 router.post("/claim",async (req,res) => {
     const claimInfo : Claim = req.body
-    const claim = prisma.claim.create({
+    const claim = await prisma.claim.create({
         data : claimInfo,
     })
     if(!claim)res.status(400)
@@ -81,7 +74,7 @@ router.post("/claim",async (req,res) => {
 router.put("/claim/:id",async (req,res) => {
     const claimInfo : Claim = req.body
     const id = parseInt(req.params.id)
-    const claim = prisma.claim.update({
+    const claim = await prisma.claim.update({
         where : {
             id : id
         },
