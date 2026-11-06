@@ -63,7 +63,7 @@ model Claim {
   dropOff      Boolean    @default(false) // 90% TWO_VISIT, 10% DROP_OFF — คุม flow
   stage        ClaimStage @default(CONTACTED) // เคลมเดินถึงไหนใน lifecycle — ขับ board ของพ่อ
   claimDocNo   String // เลขใบเคลมที่ประกันออกให้ ไว้อ้างอิงคุยกับประกัน
-  eClaimNo     String?    @default(dbgenerated("NULL"))// id ของเคลมใน EMCS — null จนกว่า CREATE_CLAIM สำเร็จ (precondition ของ push)
+  eClaimNo     String? // id ของเคลมใน EMCS — null จนกว่า CREATE_CLAIM สำเร็จ (precondition ของ push)
   contactDate  DateTime   @default(now())
   dropOffDate  DateTime? // วันนัดจอดซ่อม (เคส TWO_VISIT)
 
