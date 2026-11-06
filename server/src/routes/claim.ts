@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { ClaimStage } from "@prisma/client";
+import { ClaimStage, Prisma } from "@prisma/client";
 
 const router = Router()
 type Claim = {
@@ -25,42 +25,37 @@ router.get("/claim/:id",async (req,res) =>{
     if(!claims) res.status(404).json({ message : "claim not found" })
     else res.status(200).json(claims)
 })
-router.get("/claim/",async (req,res)=>{
-    const stage = req.query.stage
-    // Object.values(ClaimStage) = every valid stage, so no switch to keep in sync with the enum
-    const isStage = typeof stage === "string" && (Object.values(ClaimStage) as string[]).includes(stage)
-    const enumStage = isStage ? (stage as ClaimStage) : null
+// One handler for every GET /claim — Express treats "/claim/" and "/claim" as the same path,
+// so two handlers meant the first one (stage) always won and ?plate= never ran.
+//   ?plate=กข1234  → claims for that plate
+//   ?stage=PRICED  → claims in that stage
+//   (nothing)      → open claims (not DONE / CANCELLED)
+router.get("/claim",async (req,res)=>{
+    const { plate, stage } = req.query
+    let where : Prisma.ClaimWhereInput
 
-   if(!enumStage){
-        res.status(400).json({ message : "invalid stage" })
-   }else{
-        const claims = await prisma.claim.findMany({
-        where : {
-            stage : enumStage
-        },
+    if (typeof plate === "string") {
+        where = { vehicle : { licensePlate : plate } }
+    } else if (stage !== undefined) {
+        // Object.values(ClaimStage) = every valid stage, so no switch to keep in sync with the enum
+        const isStage = typeof stage === "string" && (Object.values(ClaimStage) as string[]).includes(stage)
+        if (!isStage) {
+            res.status(400).json({ message : "invalid stage" })
+            return
+        }
+        where = { stage : stage as ClaimStage }
+    } else {
+        where = { stage : { notIn : [ClaimStage.DONE, ClaimStage.CANCELLED] } }
+    }
+
+    const claims = await prisma.claim.findMany({
+        where,
         include : {
             insurer : true,
             vehicle : true,
         }
     })
-        res.status(200).send(claims)
-   }
-})
-router.get("/claim",async (req,res)=>{
-    const plate : string = String(req.query.plate)
-    const claims = await prisma.claim.findMany({
-        where : {
-            vehicle : {
-                licensePlate : plate
-            }
-        },
-        include : {
-            vehicle : true,
-            insurer : true
-        }
-    })
-    if(!claims) res.status(400)
-    else res.status(200).json(claims)
+    res.status(200).json(claims)
 })
 
 router.post("/claim",async (req,res) => {
