@@ -2,50 +2,30 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { FuelLevel } from "@prisma/client";
 const router = Router()
-type VehicleEquipmentCreateInput = {
-    ClaimId : number,
-    mileage : number,
+type VehicleEquipmentInput = {
+    claimId   : number,
+    mileageKm : number,
     fuelLevel : FuelLevel,
-    spareTire : boolean
+    spareTire : boolean,
     hubCap    : boolean,
     jack      : boolean, // แม่แรง
     floorMats : boolean
 }
 router.post("/vehicleEquipment",async (req,res)=>{
-    const equipment :  VehicleEquipmentCreateInput = req.body
-    const result  = await prisma.vehicleEquipment.create({
-        data : {
-            claimId : equipment.ClaimId,
-            mileageKm : equipment.mileage,
-            fuelLevel : equipment.fuelLevel,
-            spareTire : equipment.spareTire,
-            hubCap    : equipment.hubCap,
-            jack      : equipment.jack, // แม่แรง
-            floorMats : equipment.floorMats
-
-        }
+    const { claimId, mileageKm, fuelLevel, spareTire, hubCap, jack, floorMats } : VehicleEquipmentInput = req.body
+    const result = await prisma.vehicleEquipment.create({
+        data : { claimId, mileageKm, fuelLevel, spareTire, hubCap, jack, floorMats }
     })
+    res.status(201).json(result)
 })
 
-router.put("/vehicleEquipment",async (req,res)=>{
-    const equipment :  VehicleEquipmentCreateInput = req.body
-    const result  = await prisma.vehicleEquipment.update({
-        where :{
-            id : parseInt(req.body.id),
-            claimId : equipment.ClaimId
-        },
-        data : {
-            claimId : equipment.ClaimId,
-            mileageKm : equipment.mileage,
-            fuelLevel : equipment.fuelLevel,
-            spareTire : equipment.spareTire,
-            hubCap    : equipment.hubCap,
-            jack      : equipment.jack, // แม่แรง
-            floorMats : equipment.floorMats
-
-        }
+// claimId is @unique (one receipt per claim), so it identifies the row on its own
+router.put("/vehicleEquipment/:claimId",async (req,res)=>{
+    const { mileageKm, fuelLevel, spareTire, hubCap, jack, floorMats } : VehicleEquipmentInput = req.body
+    const result = await prisma.vehicleEquipment.update({
+        where : { claimId : parseInt(req.params.claimId) },
+        data  : { mileageKm, fuelLevel, spareTire, hubCap, jack, floorMats }
     })
+    res.status(200).json(result)
 })
 export default router
-
-

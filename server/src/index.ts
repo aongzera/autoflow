@@ -7,6 +7,7 @@ import insurerRoute from './routes/insurer'
 import lineWebhookRoute from './routes/webhook'
 import photoRoute from './routes/photo'
 import emcsJobRoute from './routes/emcsJob'
+import vehicleEquipmentRoute from './routes/vehicleEquipment'
 const app = express()
 
 app.use(express())
@@ -25,6 +26,7 @@ app.use('/api/v1',customerRoute)
 app.use('/api/v1',insurerRoute)
 app.use('/api/v1',photoRoute)
 app.use('/api/v1',emcsJobRoute)
+app.use('/api/v1',vehicleEquipmentRoute)
 app.listen(3000,()=> {
     console.log("currently listion on port 3000")
 })
