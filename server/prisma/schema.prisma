@@ -173,6 +173,33 @@ model RoutingSession {
 }
 
 // ──────────────────────────────────────────────
+// Auth — บัญชีเดียวทั้งอู่ (shared login) แต่เก็บเป็นแถวในตาราง
+// อนาคตแยกบัญชีรายคน = เพิ่มแถว ไม่ต้อง redesign
+// สร้าง/เปลี่ยนรหัสผ่าน: npm run set-password (ลบทุก session = เตะทุกเครื่องออก)
+// ──────────────────────────────────────────────
+
+model Account {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String // bcrypt — ห้ามเก็บรหัสผ่านตรงๆ
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique // sha256(token) — cookie ถือ token ดิบ, DB ถือแค่ hash → backup หลุดก็เอาไปใช้ login ไม่ได้
+  accountId  Int
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade) // ลบบัญชี → session ตายตาม
+  userAgent  String? // ไว้ดูว่าเครื่องไหน login อยู่ (บาง request ไม่มี header นี้)
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime // sliding 30 วัน — ต่ออายุไม่เกินชั่วโมงละครั้ง
+
+  @@index([accountId])
+}
+
+// ──────────────────────────────────────────────
 // Enums
 // ──────────────────────────────────────────────
 
